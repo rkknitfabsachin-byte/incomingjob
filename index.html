@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RK KNIT FAB – Incoming (Browse)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#0b0f14;
+    --card:rgba(255,255,255,0.06);
+    --text:#eef2f8;
+    --muted:#a1a7b3;
+    --accent:#66d1ff;
+    --ring:rgba(255,255,255,0.14);
+    --shadow:0 12px 30px rgba(0,0,0,.35);
+  }
+  .light{
+    --bg:#f6f8fc;
+    --card:rgba(255,255,255,0.75);
+    --text:#0f1420;
+    --muted:#5f6673;
+    --accent:#0b77ff;
+    --ring:rgba(0,0,0,0.08);
+    --shadow:0 10px 24px rgba(0,0,0,.08);
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial;
+    background:linear-gradient(160deg, var(--bg), #0f1320 40%, var(--bg) 100%);
+    color:var(--text); transition:.3s ease background,.3s ease color;
+  }
+
+  /* Floating glass navbar (non-sticky container gives space below) */
+  .nav{
+    position:fixed; top:18px; left:50%; transform:translateX(-50%);
+    width:94%; max-width:1100px; z-index:50;
+  }
+  .nav-inner{
+    backdrop-filter:blur(14px) saturate(120%);
+    background:var(--card);
+    border:1px solid var(--ring);
+    border-radius:18px;
+    padding:14px 18px;
+    box-shadow:var(--shadow);
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .brand{font-weight:800; letter-spacing:.3px}
+  .theme{border:1px solid var(--ring); background:transparent; color:inherit; padding:10px 14px; border-radius:12px; cursor:pointer}
+
+  .wrap{max-width:1100px; width:94%; margin:110px auto 40px;}
+
+  .card{
+    backdrop-filter:blur(14px) saturate(120%);
+    background:var(--card);
+    border:1px solid var(--ring);
+    border-radius:18px;
+    box-shadow:var(--shadow);
+    padding:16px;
+    margin-bottom:18px;
+  }
+
+  /* Filters grid */
+  .grid{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+  label{font-size:13px; color:var(--muted)}
+  select,input[type="text"],input[type="date"]{
+    width:100%; padding:12px; border-radius:12px; border:1px solid var(--ring);
+    background:rgba(16,22,33,.55); color:inherit; outline:none; transition:.2s;
+  }
+  .light select,.light input{background:rgba(255,255,255,.9)}
+  select:focus,input:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(102,209,255,.18)}
+
+  /* Quick chips */
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+  .chip{padding:8px 12px; border-radius:999px; border:1px solid var(--ring); background:transparent; color:inherit; cursor:pointer; font-size:13px}
+  .chip.active{background:var(--accent); color:#001119; border-color:transparent; font-weight:700}
+
+  /* Buttons */
+  .row{display:flex; gap:10px; flex-wrap:wrap}
+  .btn{padding:12px 14px; border-radius:12px; border:1px solid var(--ring); background:transparent; color:inherit; cursor:pointer}
+  .btn.primary{background:var(--accent); color:#001119; border:none; font-weight:700}
+
+  /* Summary */
+  .summary{display:flex; gap:18px; flex-wrap:wrap}
+  .summary .k{color:var(--muted)}
+
+  /* Table */
+  .table-wrap{overflow-x:auto}
+  table{width:100%; border-collapse:collapse}
+  th{padding:10px; text-align:left; font-size:13px; color:var(--muted); border-bottom:1px solid var(--ring)}
+  td{padding:12px 10px; border-bottom:1px solid rgba(255,255,255,.06)}
+  .qty{text-align:right; font-weight:700}
+
+  /* Shimmer loader rows */
+  .loader{height:14px; width:100%; background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.16),rgba(255,255,255,.06)); background-size:200% 100%; animation:shimmer 1.2s linear infinite; border-radius:6px}
+  @keyframes shimmer{from{background-position:-200% 0} to{background-position:200% 0}}
+  .loader-row{background:transparent}
+  .loader-cell{padding:14px 10px}
+
+  /* Mobile card rows */
+  @media(max-width:720px){
+    th{display:none}
+    table,tbody,tr,td{display:block; width:100%}
+    tr{border:1px solid var(--ring); border-radius:14px; padding:10px; margin:10px 0; background:rgba(0,0,0,.08)}
+    .light tr{background:rgba(255,255,255,.9)}
+    td{border:none; display:flex; justify-content:space-between; padding:8px 6px}
+    td::before{content:attr(data-label); color:var(--muted); font-size:12px; padding-right:10px}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="nav">
+  <div class="nav-inner">
+    <div class="brand">RK KNIT FAB — Incoming (Browse)</div>
+    <button class="theme" id="themeBtn">🌙 Dark</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- FILTERS -->
+  <div class="card">
+    <h3 style="margin:0 0 8px 0;">Filters</h3>
+
+    <div class="chips" id="chips">
+      <button class="chip" data-days="3">Last 3</button>
+      <button class="chip" data-days="7">Last 7</button>
+      <button class="chip" data-days="30">Last 30</button>
+      <button class="chip" data-month="this">This Month</button>
+    </div>
+
+    <div class="grid" style="margin-top:10px">
+      <div><label>Party</label><select id="party"><option value="">All</option></select></div>
+      <div><label>Yarn</label><select id="yarn"><option value="">All</option></select></div>
+      <div><label>Fabric</label><select id="fabric"><option value="">All</option></select></div>
+      <div><label>Challan</label><input id="challan" type="text" placeholder="Number"></div>
+      <div><label>Date From</label><input id="from" type="date"></div>
+      <div><label>Date To</label><input id="to" type="date"></div>
+    </div>
+
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="apply">Apply</button>
+      <button class="btn" id="reset">Reset</button>
+      <button class="btn primary" id="pdf">Export PDF</button>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="card">
+    <div class="summary">
+      <div><span class="k">Total Qty:</span> <strong><span id="total">0</span> kg</strong></div>
+      <div><span class="k">Rows:</span> <strong id="rows">0</strong></div>
+      <div><span class="k" id="rangeTxt"></span></div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th><th>Challan</th><th>Party</th><th>Yarn</th><th>Fabric</th><th>Qty</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+/* ====== CONFIG ====== */
+const API_BASE = "https://script.google.com/macros/s/AKfycbyPTrhwWy8kUkdgo8xhBFW-DPJgRPtEYcroFxVgnjtPuo0o3a3BZnJHDbEVmbsFlbTPVA/exec";
+
+/* ====== HELPERS ====== */
+const $ = s => document.querySelector(s);
+const els = {
+  party: $('#party'), yarn: $('#yarn'), fabric: $('#fabric'),
+  challan: $('#challan'), from: $('#from'), to: $('#to'),
+  tbody: $('#tbody'), total: $('#total'), rows: $('#rows'), rangeTxt: $('#rangeTxt')
+};
+
+function fmtDMY(iso){ const d=new Date(iso); return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`; }
+function monthBounds(date){
+  const y=date.getFullYear(), m=date.getMonth();
+  const s = new Date(y,m,1), e = new Date(y,m+1,0);
+  return [s.toISOString().slice(0,10), e.toISOString().slice(0,10)];
+}
+function showLoader(){
+  els.tbody.innerHTML = `
+    <tr class="loader-row"><td class="loader-cell" colspan="6"><div class="loader"></div></td></tr>
+    <tr class="loader-row"><td class="loader-cell" colspan="6"><div class="loader"></div></td></tr>
+    <tr class="loader-row"><td class="loader-cell" colspan="6"><div class="loader"></div></td></tr>
+  `;
+}
+
+/* ====== THEME ====== */
+const themeBtn = $('#themeBtn');
+(function initTheme(){
+  const saved = localStorage.getItem('rk_theme_incoming') || 'dark';
+  if(saved==='light') document.body.classList.add('light');
+  themeBtn.textContent = document.body.classList.contains('light') ? '🌞 Light' : '🌙 Dark';
+})();
+themeBtn.onclick = ()=>{
+  document.body.classList.toggle('light');
+  localStorage.setItem('rk_theme_incoming', document.body.classList.contains('light') ? 'light' : 'dark');
+  themeBtn.textContent = document.body.classList.contains('light') ? '🌞 Light' : '🌙 Dark';
+};
+
+/* ====== DATA FETCH ====== */
+async function fetchIncoming(params={}){
+  showLoader();
+  const url = new URL(API_BASE);
+  url.searchParams.set('route','getIncoming');
+  Object.keys(params).forEach(k=>{ if(params[k]!=='' && params[k]!=null) url.searchParams.set(k, params[k]); });
+
+  const res = await fetch(url);
+  const j = await res.json();
+  if(!j.ok){ els.tbody.innerHTML = `<tr><td colspan="6">${j.error}</td></tr>`; return; }
+
+  // Populate dropdowns
+  const fill = (el, list)=> el.innerHTML = `<option value="">All</option>` + (list||[]).map(v=>`<option>${v}</option>`).join('');
+  fill(els.party, j.meta.parties);
+  fill(els.yarn,  j.meta.yarns);
+  fill(els.fabric,j.meta.fabrics);
+
+  // Table
+  if(!j.data.length){ els.tbody.innerHTML = `<tr><td colspan="6">No data</td></tr>`; }
+  else {
+    els.tbody.innerHTML = j.data.map(r=>`
+      <tr>
+        <td data-label="Date">${fmtDMY(r.date)}</td>
+        <td data-label="Challan">${r.challan}</td>
+        <td data-label="Party">${r.party}</td>
+        <td data-label="Yarn">${r.yarn}</td>
+        <td data-label="Fabric">${r.fabric}</td>
+        <td data-label="Qty" class="qty">${Number(r.qty).toLocaleString()}</td>
+      </tr>
+    `).join('');
+  }
+
+  // Summary
+  els.total.textContent = j.data.reduce((a,x)=>a+Number(x.qty||0),0).toLocaleString();
+  els.rows.textContent  = j.data.length;
+  els.rangeTxt.textContent = `${fmtDMY(j.meta.range.from)} → ${fmtDMY(j.meta.range.to)}`;
+}
+
+/* ====== APPLY / RESET ====== */
+function applyFilters(){
+  const p = {};
+  if(els.party.value)  p.party  = els.party.value;
+  if(els.yarn.value)   p.yarn   = els.yarn.value;
+  if(els.fabric.value) p.fabric = els.fabric.value;
+  if(els.challan.value)p.challan= els.challan.value;
+  if(els.from.value)   p.dateFrom = els.from.value;
+  if(els.to.value)     p.dateTo   = els.to.value;
+  fetchIncoming(p);
+}
+$('#apply').onclick = applyFilters;
+
+$('#reset').onclick = ()=>{
+  els.party.value = els.yarn.value = els.fabric.value = els.challan.value = '';
+  els.from.value = els.to.value = '';
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  fetchIncoming({ lastDays:3 });
+};
+
+/* ====== QUICK CHIPS ====== */
+$('#chips').addEventListener('click', (e)=>{
+  const t = e.target.closest('.chip'); if(!t) return;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  t.classList.add('active');
+
+  const p = {};
+  if(t.dataset.days){ p.lastDays = t.dataset.days; }
+  if(t.dataset.month === 'this'){
+    const [s,e] = monthBounds(new Date());
+    p.dateFrom = s; p.dateTo = e;
+  }
+  // clear manual dates so chip takes effect
+  els.from.value = ''; els.to.value = '';
+  fetchIncoming(p);
+});
+
+/* ====== PDF EXPORT ====== */
+$('#pdf').onclick = ()=>{
+  const q = new URLSearchParams();
+  if(els.party.value)  q.set('party', els.party.value);
+  if(els.yarn.value)   q.set('yarn', els.yarn.value);
+  if(els.fabric.value) q.set('fabric', els.fabric.value);
+  if(els.challan.value)q.set('challan', els.challan.value);
+  if(els.from.value)   q.set('dateFrom', els.from.value);
+  if(els.to.value)     q.set('dateTo', els.to.value);
+  const url = API_BASE + '?route=exportIncomingPDF&' + q.toString();
+  window.open(url, '_blank');
+};
+
+/* ====== INIT ====== */
+fetchIncoming({ lastDays:3 });
+</script>
+</body>
+</html>
